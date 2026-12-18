@@ -2,188 +2,74 @@ package com.nkgram.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
-private enum class AppTab {
-    CHATS, CALLS, CONTACTS, SETTINGS
-}
+private enum class AppTab { EXPOSED, CHATS, CALLS, CONTACTS, SETTINGS }
 
 @Composable
 fun NkgramApp() {
-    var isLoggedIn by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableStateOf(AppTab.CHATS) }
+    var tab by remember { mutableStateOf(AppTab.CHATS) }
     var selectedChat by remember { mutableStateOf<ChatItem?>(null) }
-
     val chats by ChatStore.chats.collectAsState()
 
     NkgramTheme {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = Charcoal
-        ) {
-            if (!isLoggedIn) {
-                LoginScreen(
-                    onLoginSuccess = { isLoggedIn = true }
-                )
-            } else if (selectedChat != null) {
-                ChatDetailScreen(
-                    chat = selectedChat!!,
-                    onBack = { selectedChat = null }
-                )
+        Surface(Modifier.fillMaxSize(), color = Charcoal) {
+            if (selectedChat != null) {
+                ChatDetailScreen(selectedChat!!) { selectedChat = null }
             } else {
                 Scaffold(
                     containerColor = Charcoal,
                     bottomBar = {
-                        NavigationBar(
-                            containerColor = Panel
-                        ) {
+                        NavigationBar(containerColor = Panel) {
                             NavigationBarItem(
-                                selected = selectedTab == AppTab.CHATS,
-                                onClick = { selectedTab = AppTab.CHATS },
+                                selected = tab == AppTab.EXPOSED,
+                                onClick = { tab = AppTab.EXPOSED },
+                                icon = { Text("🔥") },
+                                label = { Text("Exposed") }
+                            )
+                            NavigationBarItem(
+                                selected = tab == AppTab.CHATS,
+                                onClick = { tab = AppTab.CHATS },
                                 icon = { Text("💬") },
                                 label = { Text("Chats") }
                             )
                             NavigationBarItem(
-                                selected = selectedTab == AppTab.CALLS,
-                                onClick = { selectedTab = AppTab.CALLS },
-                                icon = { Text("📞") },
+                                selected = tab == AppTab.CALLS,
+                                onClick = { tab = AppTab.CALLS },
+                                icon = { Icon(Icons.Rounded.Call, "Calls") },
                                 label = { Text("Calls") }
                             )
                             NavigationBarItem(
-                                selected = selectedTab == AppTab.CONTACTS,
-                                onClick = { selectedTab = AppTab.CONTACTS },
-                                icon = { Text("👥") },
+                                selected = tab == AppTab.CONTACTS,
+                                onClick = { tab = AppTab.CONTACTS },
+                                icon = { Icon(Icons.Rounded.People, "Contacts") },
                                 label = { Text("Contacts") }
                             )
                             NavigationBarItem(
-                                selected = selectedTab == AppTab.SETTINGS,
-                                onClick = { selectedTab = AppTab.SETTINGS },
-                                icon = { Text("⚙") },
+                                selected = tab == AppTab.SETTINGS,
+                                onClick = { tab = AppTab.SETTINGS },
+                                icon = { Icon(Icons.Rounded.Settings, "Settings") },
                                 label = { Text("Settings") }
                             )
                         }
                     }
                 ) { padding ->
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Charcoal)
-                            .padding(padding)
-                    ) {
-                        when (selectedTab) {
-                            AppTab.CHATS -> {
-                                Text(
-                                    text = "Nkgram",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    modifier = Modifier.padding(18.dp)
-                                )
-                                LazyColumn(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(1f)
-                                ) {
-                                    if (chats.isEmpty()) {
-                                        item {
-                                            Text(
-                                                text = "No chats yet.",
-                                                color = MutedText,
-                                                modifier = Modifier.padding(18.dp)
-                                            )
-                                        }
-                                    }
-                                    items(chats, key = { it.id }) { chat ->
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clickable {
-                                                    ChatStore.openChat(chat)
-                                                    selectedChat = chat
-                                                }
-                                                .padding(16.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                                        ) {
-                                            MatteAvatar(label = chat.name)
-                                            Column(
-                                                modifier = Modifier.weight(1f)
-                                            ) {
-                                                Text(
-                                                    text = chat.name,
-                                                    style = MaterialTheme.typography.titleMedium
-                                                )
-                                                Text(
-                                                    text = chat.message,
-                                                    color = MutedText
-                                                )
-                                            }
-                                            Text(
-                                                text = chat.time,
-                                                color = MutedText
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            AppTab.CALLS -> {
-                                Text(
-                                    text = "Calls",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    modifier = Modifier.padding(18.dp)
-                                )
-                                Text(
-                                    text = "Your recent calls will appear here.",
-                                    color = MutedText,
-                                    modifier = Modifier.padding(18.dp)
-                                )
-                            }
-
-                            AppTab.CONTACTS -> {
-                                Text(
-                                    text = "Contacts",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    modifier = Modifier.padding(18.dp)
-                                )
-                                Text(
-                                    text = "Your contacts will appear here.",
-                                    color = MutedText,
-                                    modifier = Modifier.padding(18.dp)
-                                )
-                            }
-
-                            AppTab.SETTINGS -> {
-                                SettingsScreen()
-                            }
+                    Column(Modifier.fillMaxSize().background(Charcoal).padding(padding)) {
+                        when (tab) {
+                            AppTab.EXPOSED -> ChatList("Exposed", Folder.EXPOSED) { selectedChat = it }
+                            AppTab.CHATS -> ChatList("Chats", Folder.CHATS) { selectedChat = it }
+                            AppTab.CALLS -> Placeholder("Calls", "Recent calls will appear here.")
+                            AppTab.CONTACTS -> Placeholder("Contacts", "Contacts will appear here.")
+                            AppTab.SETTINGS -> SettingsScreen()
                         }
                     }
                 }
@@ -193,51 +79,35 @@ fun NkgramApp() {
 }
 
 @Composable
-private fun LoginScreen(
-    onLoginSuccess: () -> Unit
-) {
-    var phoneOrUser by remember { mutableStateOf("") }
+private fun ChatList(title: String, folder: Folder, onOpen: (ChatItem) -> Unit) {
+    val chats by ChatStore.chats.collectAsState()
+    val filtered = chats.filter { ChatStore.folderOf(it.name) == folder }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Charcoal)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Nkgram Login",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        OutlinedTextField(
-            value = phoneOrUser,
-            onValueChange = { phoneOrUser = it },
-            singleLine = true,
-            label = { Text("Phone or username") },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(
-            onClick = onLoginSuccess,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Continue")
+    Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(18.dp))
+
+    LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+        if (filtered.isEmpty()) {
+            item { Text("No chats here.", color = MutedText, modifier = Modifier.padding(18.dp)) }
+        }
+        items(filtered, key = { it.id }) { chat ->
+            Row(
+                Modifier.fillMaxWidth().clickable { ChatStore.openChat(chat); onOpen(chat) }.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                MatteAvatar(chat.name)
+                Column(Modifier.weight(1f)) {
+                    Text(chat.name, style = MaterialTheme.typography.titleMedium)
+                    Text(chat.message, color = MutedText, maxLines = 1)
+                }
+                Text(chat.time, color = MutedText)
+            }
         }
     }
 }
 
 @Composable
-private fun MatteAvatar(label: String) {
-    val initial = label.firstOrNull()?.uppercase() ?: "?"
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .background(Panel),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = initial)
-    }
+private fun Placeholder(title: String, body: String) {
+    Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(18.dp))
+    Text(body, color = MutedText, modifier = Modifier.padding(18.dp))
 }
