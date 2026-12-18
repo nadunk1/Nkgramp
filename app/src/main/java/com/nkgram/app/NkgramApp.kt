@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -109,37 +108,49 @@ fun NkgramApp() {
                                     modifier = Modifier.padding(18.dp)
                                 )
                                 LazyColumn(
-                                    items = chats,
-                                    key = { it.id }
-                                ) { chat ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable {
-                                                ChatStore.openChat(chat)
-                                                selectedChat = chat
-                                            }
-                                            .padding(16.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                                    ) {
-                                        MatteAvatar(label = chat.name)
-                                        Column(
-                                            modifier = Modifier.weight(1f)
-                                        ) {
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f)
+                                ) {
+                                    if (chats.isEmpty()) {
+                                        item {
                                             Text(
-                                                text = chat.name,
-                                                style = MaterialTheme.typography.titleMedium
+                                                text = "No chats yet.",
+                                                color = MutedText,
+                                                modifier = Modifier.padding(18.dp)
                                             )
+                                        }
+                                    }
+                                    items(chats, key = { it.id }) { chat ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable {
+                                                    ChatStore.openChat(chat)
+                                                    selectedChat = chat
+                                                }
+                                                .padding(16.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                        ) {
+                                            MatteAvatar(label = chat.name)
+                                            Column(
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Text(
+                                                    text = chat.name,
+                                                    style = MaterialTheme.typography.titleMedium
+                                                )
+                                                Text(
+                                                    text = chat.message,
+                                                    color = MutedText
+                                                )
+                                            }
                                             Text(
-                                                text = chat.message,
+                                                text = chat.time,
                                                 color = MutedText
                                             )
                                         }
-                                        Text(
-                                            text = chat.time,
-                                            color = MutedText
-                                        )
                                     }
                                 }
                             }
